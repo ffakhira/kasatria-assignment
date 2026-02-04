@@ -409,40 +409,50 @@
                     targets.grid.push(object);
                 }
 
-                // tetrahedron (Pyramid Enhancement)
-                targets.tetrahedron.length = 0;
+                
+                // REFINED PYRAMID (Tetrahedron)
+                targets.tetrahedron = [];
                 const itemsPerFace = Math.ceil(objects.length / 4);
-                const pyramidSize = 1400;
+                const size = 1500;
+
+                // Precision coordinates for a regular tetrahedron
+                const v = [
+                    new THREE.Vector3(0, size, 0),                        // Top
+                    new THREE.Vector3(size, -size/2, size),              // Bottom Right Front
+                    new THREE.Vector3(-size, -size/2, size),             // Bottom Left Front
+                    new THREE.Vector3(0, -size/2, -size)                // Bottom Back
+                ];
 
                 for (let i = 0; i < objects.length; i++) {
                     const object = new THREE.Object3D();
                     const faceIndex = Math.floor(i / itemsPerFace);
                     const itemInFace = i % itemsPerFace;
 
-                    const v = [
-                        new THREE.Vector3(0, pyramidSize, 0),
-                        new THREE.Vector3(-pyramidSize, -pyramidSize, pyramidSize),
-                        new THREE.Vector3(pyramidSize, -pyramidSize, pyramidSize),
-                        new THREE.Vector3(0, -pyramidSize, -pyramidSize)
-                    ];
+                    // Geometric triangular grid distribution
+                    const rowCount = Math.floor(Math.sqrt(itemInFace));
+                    const colInRow = itemInFace - rowCount * rowCount;
+                    
+                    let a = v[0], b, c;
+                    if (faceIndex === 0) { b = v[1]; c = v[2]; } 
+                    else if (faceIndex === 1) { b = v[2]; c = v[3]; } 
+                    else if (faceIndex === 2) { b = v[3]; c = v[1]; } 
+                    else { a = v[1]; b = v[2]; c = v[3]; } 
 
-                    let a, b, c;
-                    if (faceIndex === 0) { a = v[0]; b = v[1]; c = v[2]; }
-                    else if (faceIndex === 1) { a = v[0]; b = v[2]; c = v[3]; }
-                    else if (faceIndex === 2) { a = v[0]; b = v[3]; c = v[1]; }
-                    else { a = v[1]; b = v[2]; c = v[3]; }
+                    const progressT = rowCount / Math.sqrt(itemsPerFace);
+                    const progressU = (rowCount === 0) ? 0 : colInRow / (2 * rowCount);
 
-                    const row = Math.floor(Math.sqrt(itemInFace));
-                    const col = itemInFace - row * row;
-                    const progress = row / Math.sqrt(itemsPerFace);
-                    const subProgress = row === 0 ? 0 : col / (2 * row);
+                    object.position.lerpVectors(a, b, progressT);
+                    object.position.lerp(c, progressU);
 
-                    object.position.lerpVectors(a, b, progress);
-                    object.position.lerp(c, subProgress);
-
-                    const lookAtVector = new THREE.Vector3();
-                    lookAtVector.copy(object.position).multiplyScalar(2);
-                    object.lookAt(lookAtVector);
+                    // ALIGNMENT FIX: Make tiles look in the direction of the face normal
+                    const faceNormal = new THREE.Vector3();
+                    const edge1 = new THREE.Vector3().subVectors(b, a);
+                    const edge2 = new THREE.Vector3().subVectors(c, a);
+                    faceNormal.crossVectors(edge1, edge2).normalize();
+                    
+                    // Look toward the outside of the face
+                    const lookAtTarget = new THREE.Vector3().addVectors(object.position, faceNormal);
+                    object.lookAt(lookAtTarget);
 
                     targets.tetrahedron.push(object);
                 }
