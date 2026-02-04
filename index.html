@@ -1,571 +1,597 @@
 <!DOCTYPE html>
 <html>
-	<head>
-		<title>three.js css3d - periodic table</title>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-		<script src="https://accounts.google.com/gsi/client" async defer></script>
-		<style>
-
-			body {
-  				margin: 0;
-  				overflow: hidden;
-  				background-color: #000;
-			}
-
-			a {
-				color: #8ff;
-			}
-
-			#menu {
-				position: absolute;
-				bottom: 20px;
-				width: 100%;
-				text-align: center;
-			}
-
-		
-			.element {
-  				width: 150px;
-  				height: 190px;
-  				box-shadow: 0 0 12px rgba(0,255,255,0.5);
-  				border: 1px solid rgba(127,255,255,0.25);
-  				font-family: Helvetica, sans-serif;
-  				text-align: center;
-  				cursor: default;
-  				position: relative;
-				overflow: hidden;
-				}
-
-
-			.element:hover {
-				box-shadow: 0px 0px 12px rgba(0,255,255,0.75);
-				border: 1px solid rgba(127,255,255,0.75);
-			}
-
-				.element .number {
-					position: absolute;
-					top: 20px;
-					right: 20px;
-					font-size: 12px;
-					color: rgba(127,255,255,0.75);
-				}
-
-				.element .symbol {
-  					margin-top: 20px;
- 	 				padding: 0 8px;
-  					font-size: 14px;
-  					font-weight: bold;
-  					color: rgba(255,255,255,0.9);
-  					text-shadow: 0 0 6px rgba(0,255,255,0.9);
-  					word-wrap: break-word;
-				}
-
-
-				.element .details {
-  					position: absolute;
-  					bottom: 12px;
-  					left: 0;
-  					right: 0;
-  					font-size: 11px;
-  					color: rgba(200,255,255,0.85);
-				}
-
-				.element img {
-  					display: block;
-  					margin: 12px auto 6px;
-  					border-radius: 50%;
-				}
-
-				#profile-modal {
-  					position: fixed;
-  					inset: 0;
-  					background: rgba(0,0,0,0.85);
-  					display: none;
-  					align-items: center;
-  					justify-content: center;
-  					z-index: 100;
-				}
-
-				.modal-content {
-  					background: #0b1e1e;
-  					border: 1px solid rgba(0,255,255,0.5);
-  					box-shadow: 0 0 30px rgba(0,255,255,0.4);
-  					padding: 25px;
-  					width: 280px;
-  					text-align: center;
-  					color: white;
-  					position: relative;
-				}
-
-				.modal-content img {
-  					width: 90px;
-  					height: 90px;
-  					border-radius: 50%;
-  					object-fit: cover;
-  					margin-bottom: 12px;
-				}
-
-				#close-modal {
-  					position: absolute;
-  					top: 8px;
-  					right: 12px;
-  					cursor: pointer;
-  					font-size: 20px;
-  					color: #8ff;
-				}
-
-
-			button {
-				color: rgba(127,255,255,0.75);
-				background: transparent;
-				outline: 1px solid rgba(127,255,255,0.75);
-				border: 0px;
-				padding: 5px 10px;
-				cursor: pointer;
-			}
-
-			button:hover {
-				background-color: rgba(0,255,255,0.5);
-			}
-
-			button:active {
-				color: #000000;
-				background-color: rgba(0,255,255,0.75);
-			}
-
-			#legend {
-  				position: absolute;
-  				bottom: 20px;
-  				right: 30px;
-  				display: flex;
-  				align-items: center;
-  				gap: 10px;
-  				color: white;
-  				font-size: 11px;
-  				z-index: 5;
-			}
-
-			.legend-bar {
-  				width: 160px;
-  				height: 14px;
-  				border-radius: 7px;
-  				background: linear-gradient(
-    				to right,
-   	 				#ff2b2b,
-   					#ff9f1a,
-    				#d4f442,
-    				#00ff6a
-  				);
-  				border: 1px solid rgba(255,255,255,0.5);
-			}
-
-		</style>
-	</head>
-	<body>
-
-		<div id="info"><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> css3d - periodic table.</div>
-
-		<div id="login-container" style="
-  			position: absolute;
-  			inset: 0;
-  			display: flex;
-  			flex-direction: column;
-  			align-items: center;
-  			justify-content: center;
-  			background: #000;
-  			z-index: 10;
-		">
-  			<h2 style="color:white; margin-bottom:20px;">Kasatria Assignment</h2>
-
-  			<div id="g_id_onload"
-       			data-client_id="774375056243-mc2dnaaavjtifl1259i36hcmatg2aujn.apps.googleusercontent.com"
-       			data-callback="handleCredentialResponse">
-  			</div>
-
-  			<div class="g_id_signin"
-       			data-type="standard"
-       			data-size="large"
-       		data-theme="outline">
-  			</div>
-		</div>
-
-		<div id="container" style="width:100vw; height:100vh;"></div>
-		<div id="menu">
-			<button id="table">TABLE</button>
-			<button id="sphere">SPHERE</button>
-			<button id="helix">HELIX</button>
-			<button id="grid">GRID</button>
-		</div>
-
-		<div id="legend">
-  			<span>Low (&lt;100k)</span>
-  			<div class="legend-bar"></div>
-  			<span>High (&gt;200k)</span>
-		</div>
-
-
-
-		<script type="importmap">
-			{
-  				"imports": {
-    						"three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-  				}
-			}
-		</script>
-
-		<script type="module">
-
-			import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-
-			import * as TWEEN from 'https://unpkg.com/three@0.160.0/examples/jsm/libs/tween.module.js';
-			import { TrackballControls } from 'https://unpkg.com/three@0.160.0/examples/jsm/controls/TrackballControls.js';
-			import { CSS3DRenderer, CSS3DObject } from 'https://unpkg.com/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js';
-
-			const SHEET_ID = '1gw7vYVM82PZshQN7pKK8O5q_61tCbI-e2wHJP3gvRKo';
-			const SHEET_NAME = 'Sheet1';
-
-			async function loadSheetData() {
-  				const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
-  				const res = await fetch(url);
-  				const text = await res.text();
-  				const json = JSON.parse(text.substring(47).slice(0, -2));
-
-  				return json.table.rows.map(r => ({
-    				name: r.c[0]?.v || '',
-    				image: r.c[1]?.v || '',
-    				age: r.c[2]?.v || '',
-    				country: r.c[3]?.v || '',
-    				interest: r.c[4]?.v || '',
-   	 				netWorth: Number(
-      					String(r.c[5]?.v || '0')
-       	 					.replace('$', '')
-        					.replace(/,/g, '')
-    					)
-					}));
-				}
-
-
-
-			let camera, scene, renderer;
-			let controls;
-
-			const objects = [];
-			const targets = { table: [], sphere: [], helix: [], grid: [] };
-
-			loadSheetData().then(data => {
-  				init(data);
-  				animate();
-			});
-
-			function init(data) {
-
-				camera = new THREE.PerspectiveCamera( 40, window.innerWidth / window.innerHeight, 1, 10000 );
-				camera.position.z = 3000;
-
-				scene = new THREE.Scene();
-
-				data.forEach((item, i) => {
-
-  					const element = document.createElement('div');
-  					element.className = 'element';
-
-  					// Color by net worth
-  					if (item.netWorth < 100000) {
-  						element.style.backgroundColor = 'rgba(255,0,0,0.6)'; // Low
-					} else if (item.netWorth < 200000) {
-  						element.style.backgroundColor = 'rgba(255,165,0,0.6)'; // Medium
-					} else {
-  						element.style.backgroundColor = 'rgba(0,255,0,0.6)'; // High
-					}
-
-					if (item.image) {
-  						const img = document.createElement('img');
-  						img.src = item.image;
-  						img.style.width = '60px';
-  						img.style.height = '60px';
-  						img.style.borderRadius = '50%';
-  						img.style.objectFit = 'cover';
- 						img.style.marginTop = '12px';
-  						element.appendChild(img);
-					}
-
-					element.addEventListener('click', (e) => {
-  						e.stopPropagation();   
-  						e.preventDefault();
-
-  						document.getElementById('modal-img').src = item.image;
-  						document.getElementById('modal-name').textContent = item.name;
-  						document.getElementById('modal-info').innerHTML = `
-    						Age: ${item.age}<br>
-    						Country: ${item.country}<br>
-    						Interest: ${item.interest}<br>
-    						Net Worth: $${item.netWorth.toLocaleString()}
-  						`;
-
-  						document.getElementById('profile-modal').style.display = 'flex';
-					});
-
-
+    <head>
+        <title>three.js css3d - periodic table</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+        <script src="https://accounts.google.com/gsi/client" async defer></script>
+        <style>
+
+            body {
+                margin: 0;
+                overflow: hidden;
+                background-color: #000;
+            }
+
+            a {
+                color: #8ff;
+            }
+
+            #menu {
+                position: absolute;
+                bottom: 20px;
+                width: 100%;
+                text-align: center;
+            }
+
+        
+            .element {
+                width: 150px;
+                height: 190px;
+                box-shadow: 0 0 12px rgba(0,255,255,0.5);
+                border: 1px solid rgba(127,255,255,0.25);
+                font-family: Helvetica, sans-serif;
+                text-align: center;
+                cursor: default;
+                position: relative;
+                overflow: hidden;
+                }
+
+
+            .element:hover {
+                box-shadow: 0px 0px 12px rgba(0,255,255,0.75);
+                border: 1px solid rgba(127,255,255,0.75);
+            }
+
+                .element .number {
+                    position: absolute;
+                    top: 20px;
+                    right: 20px;
+                    font-size: 12px;
+                    color: rgba(127,255,255,0.75);
+                }
+
+                .element .symbol {
+                    margin-top: 20px;
+                    padding: 0 8px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: rgba(255,255,255,0.9);
+                    text-shadow: 0 0 6px rgba(0,255,255,0.9);
+                    word-wrap: break-word;
+                }
+
+
+                .element .details {
+                    position: absolute;
+                    bottom: 12px;
+                    left: 0;
+                    right: 0;
+                    font-size: 11px;
+                    color: rgba(200,255,255,0.85);
+                }
+
+                .element img {
+                    display: block;
+                    margin: 12px auto 6px;
+                    border-radius: 50%;
+                }
+
+                #profile-modal {
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(0,0,0,0.85);
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 100;
+                }
+
+                .modal-content {
+                    background: #0b1e1e;
+                    border: 1px solid rgba(0,255,255,0.5);
+                    box-shadow: 0 0 30px rgba(0,255,255,0.4);
+                    padding: 25px;
+                    width: 280px;
+                    text-align: center;
+                    color: white;
+                    position: relative;
+                }
+
+                .modal-content img {
+                    width: 90px;
+                    height: 90px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    margin-bottom: 12px;
+                }
+
+                #close-modal {
+                    position: absolute;
+                    top: 8px;
+                    right: 12px;
+                    cursor: pointer;
+                    font-size: 20px;
+                    color: #8ff;
+                }
+
+
+            button {
+                color: rgba(127,255,255,0.75);
+                background: transparent;
+                outline: 1px solid rgba(127,255,255,0.75);
+                border: 0px;
+                padding: 5px 10px;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background-color: rgba(0,255,255,0.5);
+            }
+
+            button:active {
+                color: #000000;
+                background-color: rgba(0,255,255,0.75);
+            }
+
+            #legend {
+                position: absolute;
+                bottom: 20px;
+                right: 30px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                color: white;
+                font-size: 11px;
+                z-index: 5;
+            }
+
+            .legend-bar {
+                width: 160px;
+                height: 14px;
+                border-radius: 7px;
+                background: linear-gradient(
+                    to right,
+                    #ff2b2b,
+                    #ff9f1a,
+                    #d4f442,
+                    #00ff6a
+                );
+                border: 1px solid rgba(255,255,255,0.5);
+            }
+
+        </style>
+    </head>
+    <body>
+
+        <div id="info"><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> css3d - periodic table.</div>
+
+        <div id="login-container" style="
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            z-index: 10;
+        ">
+            <h2 style="color:white; margin-bottom:20px;">Kasatria Assignment</h2>
+
+            <div id="g_id_onload"
+                data-client_id="774375056243-mc2dnaaavjtifl1259i36hcmatg2aujn.apps.googleusercontent.com"
+                data-callback="handleCredentialResponse">
+            </div>
+
+            <div class="g_id_signin"
+                data-type="standard"
+                data-size="large"
+            data-theme="outline">
+            </div>
+        </div>
+
+        <div id="container" style="width:100vw; height:100vh;"></div>
+        <div id="menu">
+            <button id="table">TABLE</button>
+            <button id="sphere">SPHERE</button>
+            <button id="helix">HELIX</button>
+            <button id="grid">GRID</button>
+            <button id="tetrahedron">PYRAMID</button>
+        </div>
+
+        <div id="legend">
+            <span>Low (&lt;100k)</span>
+            <div class="legend-bar"></div>
+            <span>High (&gt;200k)</span>
+        </div>
+
+
+
+        <script type="importmap">
+            {
+                "imports": {
+                            "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+                }
+            }
+        </script>
+
+        <script type="module">
+
+            import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+            import * as TWEEN from 'https://unpkg.com/three@0.160.0/examples/jsm/libs/tween.module.js';
+            import { TrackballControls } from 'https://unpkg.com/three@0.160.0/examples/jsm/controls/TrackballControls.js';
+            import { CSS3DRenderer, CSS3DObject } from 'https://unpkg.com/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js';
+
+            const SHEET_ID = '1gw7vYVM82PZshQN7pKK8O5q_61tCbI-e2wHJP3gvRKo';
+            const SHEET_NAME = 'Sheet1';
+
+            async function loadSheetData() {
+                const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
+                const res = await fetch(url);
+                const text = await res.text();
+                const json = JSON.parse(text.substring(47).slice(0, -2));
+
+                return json.table.rows.map(r => ({
+                    name: r.c[0]?.v || '',
+                    image: r.c[1]?.v || '',
+                    age: r.c[2]?.v || '',
+                    country: r.c[3]?.v || '',
+                    interest: r.c[4]?.v || '',
+                    netWorth: Number(
+                        String(r.c[5]?.v || '0')
+                            .replace('$', '')
+                            .replace(/,/g, '')
+                        )
+                    }));
+                }
+
+
+
+            let camera, scene, renderer;
+            let controls;
+
+            const objects = [];
+            const targets = { table: [], sphere: [], helix: [], grid: [], tetrahedron: [] };
+
+            loadSheetData().then(data => {
+                init(data);
+                animate();
+            });
+
+            function init(data) {
+
+                camera = new THREE.PerspectiveCamera( 40, window.innerWidth / window.innerHeight, 1, 10000 );
+                camera.position.z = 3000;
+
+                scene = new THREE.Scene();
+
+                data.forEach((item, i) => {
+
+                    const element = document.createElement('div');
+                    element.className = 'element';
+
+                    // Color by net worth
+                    if (item.netWorth < 100000) {
+                        element.style.backgroundColor = 'rgba(255,0,0,0.6)'; // Low
+                    } else if (item.netWorth < 200000) {
+                        element.style.backgroundColor = 'rgba(255,165,0,0.6)'; // Medium
+                    } else {
+                        element.style.backgroundColor = 'rgba(0,255,0,0.6)'; // High
+                    }
+
+                    if (item.image) {
+                        const img = document.createElement('img');
+                        img.src = item.image;
+                        img.style.width = '60px';
+                        img.style.height = '60px';
+                        img.style.borderRadius = '50%';
+                        img.style.objectFit = 'cover';
+                        img.style.marginTop = '12px';
+                        element.appendChild(img);
+                    }
+
+                    element.addEventListener('click', (e) => {
+                        e.stopPropagation();   
+                        e.preventDefault();
+
+                        document.getElementById('modal-img').src = item.image;
+                        document.getElementById('modal-name').textContent = item.name;
+                        document.getElementById('modal-info').innerHTML = `
+                            Age: ${item.age}<br>
+                            Country: ${item.country}<br>
+                            Interest: ${item.interest}<br>
+                            Net Worth: $${item.netWorth.toLocaleString()}
+                        `;
+
+                        document.getElementById('profile-modal').style.display = 'flex';
+                    });
+
+
+
+
+                    const name = document.createElement('div');
+                    name.className = 'symbol';
+                    name.textContent = item.name;
+                    element.appendChild(name);
+
+                    const details = document.createElement('div');
+                    details.className = 'details';
+                    details.innerHTML = `
+                        ${item.country} • ${item.age}<br>
+                        ${item.interest}<br>
+                        $${item.netWorth.toLocaleString()}
+                    `;
+
+                    element.appendChild(details);
+
+                    const objectCSS = new CSS3DObject(element);
+                    objectCSS.position.x = Math.random() * 4000 - 2000;
+                    objectCSS.position.y = Math.random() * 4000 - 2000;
+                    objectCSS.position.z = Math.random() * 4000 - 2000;
+                    scene.add(objectCSS);
+
+                    objects.push(objectCSS);
+
+                    // TABLE layout (20 x 10)
+                    const object = new THREE.Object3D();
+                    object.position.x = (i % 20) * 140 - 1330;
+                    object.position.y = -(Math.floor(i / 20)) * 180 + 990;
+
+                    targets.table.push(object);
+                    });
+
+
+
+                // sphere
+
+                const vector = new THREE.Vector3();
+
+                for ( let i = 0, l = objects.length; i < l; i ++ ) {
+
+                    const phi = Math.acos( - 1 + ( 2 * i ) / l );
+                    const theta = Math.sqrt( l * Math.PI ) * phi;
+
+                    const object = new THREE.Object3D();
+
+                    object.position.setFromSphericalCoords( 800, phi, theta );
+
+                    vector.copy( object.position ).multiplyScalar( 2 );
+
+                    object.lookAt( vector );
+
+                    targets.sphere.push( object );
+
+                }
+
+                // helix (Double Helix Enhancement)
+                targets.helix.length = 0;
+                for (let i = 0, l = objects.length; i < l; i++) {
+                    const object = new THREE.Object3D();
+                    
+                    // Split into two strands
+                    const isEven = i % 2 === 0;
+                    const strandOffset = isEven ? 0 : Math.PI; 
+                    
+                    // Logic for double intertwining strands
+                    const theta = (Math.floor(i / 2) * 0.25) + strandOffset;
+                    const y = -(i * 8) + 450;
+
+                    object.position.setFromCylindricalCoords(900, theta, y);
+
+                    const lookAt = new THREE.Vector3(
+                        object.position.x * 2,
+                        object.position.y,
+                        object.position.z * 2
+                    );
+
+                    object.lookAt(lookAt);
+                    targets.helix.push(object);
+                }
+
+
+                // grid
+
+                targets.grid.length = 0;
+
+                for (let i = 0; i < objects.length; i++) {
+
+                    const object = new THREE.Object3D();
+
+                    const col = i % 5;                     // 5 columns
+                    const row = Math.floor(i / 5) % 4;     // 4 rows
+                    const layer = Math.floor(i / 20);      // 10 layers
+
+                    object.position.x = col * 400 - 800;
+                    object.position.y = -row * 400 + 600;
+                    object.position.z = layer * 1000 - 2000;
+
+                    targets.grid.push(object);
+                }
+
+                // tetrahedron (Pyramid Enhancement)
+                targets.tetrahedron.length = 0;
+                const itemsPerFace = Math.ceil(objects.length / 4);
+                const pyramidSize = 1400;
+
+                for (let i = 0; i < objects.length; i++) {
+                    const object = new THREE.Object3D();
+                    const faceIndex = Math.floor(i / itemsPerFace);
+                    const itemInFace = i % itemsPerFace;
+
+                    const v = [
+                        new THREE.Vector3(0, pyramidSize, 0),
+                        new THREE.Vector3(-pyramidSize, -pyramidSize, pyramidSize),
+                        new THREE.Vector3(pyramidSize, -pyramidSize, pyramidSize),
+                        new THREE.Vector3(0, -pyramidSize, -pyramidSize)
+                    ];
+
+                    let a, b, c;
+                    if (faceIndex === 0) { a = v[0]; b = v[1]; c = v[2]; }
+                    else if (faceIndex === 1) { a = v[0]; b = v[2]; c = v[3]; }
+                    else if (faceIndex === 2) { a = v[0]; b = v[3]; c = v[1]; }
+                    else { a = v[1]; b = v[2]; c = v[3]; }
+
+                    const row = Math.floor(Math.sqrt(itemInFace));
+                    const col = itemInFace - row * row;
+                    const progress = row / Math.sqrt(itemsPerFace);
+                    const subProgress = row === 0 ? 0 : col / (2 * row);
 
+                    object.position.lerpVectors(a, b, progress);
+                    object.position.lerp(c, subProgress);
 
-  					const name = document.createElement('div');
-  					name.className = 'symbol';
-  					name.textContent = item.name;
-  					element.appendChild(name);
-
-  					const details = document.createElement('div');
-  					details.className = 'details';
-  					details.innerHTML = `
-  						${item.country} • ${item.age}<br>
-  						${item.interest}<br>
-  						$${item.netWorth.toLocaleString()}
-					`;
+                    const lookAtVector = new THREE.Vector3();
+                    lookAtVector.copy(object.position).multiplyScalar(2);
+                    object.lookAt(lookAtVector);
 
-  					element.appendChild(details);
+                    targets.tetrahedron.push(object);
+                }
 
-  					const objectCSS = new CSS3DObject(element);
-  					objectCSS.position.x = Math.random() * 4000 - 2000;
-  					objectCSS.position.y = Math.random() * 4000 - 2000;
-  					objectCSS.position.z = Math.random() * 4000 - 2000;
-  					scene.add(objectCSS);
 
-  					objects.push(objectCSS);
+                //
 
-  					// TABLE layout (20 x 10)
-  					const object = new THREE.Object3D();
-  					object.position.x = (i % 20) * 140 - 1330;
-  					object.position.y = -(Math.floor(i / 20)) * 180 + 990;
+                renderer = new CSS3DRenderer();
+                renderer.setSize( window.innerWidth, window.innerHeight );
 
-  					targets.table.push(object);
-					});
+                renderer.domElement.style.position = 'absolute';
+                renderer.domElement.style.top = '0';
+                renderer.domElement.style.left = '0';
 
+                document.getElementById( 'container' ).appendChild( renderer.domElement );
 
+                //
 
-				// sphere
+                controls = new TrackballControls( camera, renderer.domElement );
+                controls.minDistance = 500;
+                controls.maxDistance = 6000;
+                controls.addEventListener( 'change', render );
 
-				const vector = new THREE.Vector3();
+                const buttonTable = document.getElementById( 'table' );
+                buttonTable.addEventListener( 'click', function () {
+                    transform( targets.table, 2000 );
+                } );
 
-				for ( let i = 0, l = objects.length; i < l; i ++ ) {
+                const buttonSphere = document.getElementById( 'sphere' );
+                buttonSphere.addEventListener( 'click', function () {
+                    transform( targets.sphere, 2000 );
+                } );
 
-					const phi = Math.acos( - 1 + ( 2 * i ) / l );
-					const theta = Math.sqrt( l * Math.PI ) * phi;
+                const buttonHelix = document.getElementById( 'helix' );
+                buttonHelix.addEventListener( 'click', function () {
+                    transform( targets.helix, 2000 );
+                } );
 
-					const object = new THREE.Object3D();
+                const buttonGrid = document.getElementById( 'grid' );
+                buttonGrid.addEventListener( 'click', function () {
+                    transform( targets.grid, 2000 );
+                } );
 
-					object.position.setFromSphericalCoords( 800, phi, theta );
+                const buttonTetra = document.getElementById( 'tetrahedron' );
+                buttonTetra.addEventListener( 'click', function () {
+                    transform( targets.tetrahedron, 2000 );
+                } );
 
-					vector.copy( object.position ).multiplyScalar( 2 );
+                transform( targets.table, 2000 );
 
-					object.lookAt( vector );
+                //
 
-					targets.sphere.push( object );
+                window.addEventListener( 'resize', onWindowResize );
 
-				}
+            }
 
-				// helix
+            function transform( targets, duration ) {
 
-				targets.helix.length = 0;
+                TWEEN.removeAll();
 
-				for (let i = 0, l = objects.length; i < l; i++) {
+                for ( let i = 0; i < objects.length; i ++ ) {
 
-  					const object = new THREE.Object3D();
+                    const object = objects[ i ];
+                    const target = targets[ i ];
 
-  					const isEven = i % 2 === 0;
-  					const helixIndex = Math.floor(i / 2);
+                    new TWEEN.Tween( object.position )
+                        .to( { x: target.position.x, y: target.position.y, z: target.position.z }, Math.random() * duration + duration )
+                        .easing( TWEEN.Easing.Exponential.InOut )
+                        .start();
 
-  					const theta = helixIndex * 0.35 + (isEven ? 0 : Math.PI);
-  					const y = -(helixIndex * 15) + 450;
+                    new TWEEN.Tween( object.rotation )
+                        .to( { x: target.rotation.x, y: target.rotation.y, z: target.rotation.z }, Math.random() * duration + duration )
+                        .easing( TWEEN.Easing.Exponential.InOut )
+                        .start();
 
-  					object.position.setFromCylindricalCoords(
-    					900,
-    					theta,
-    					y
-  					);
+                }
 
-  					const lookAt = new THREE.Vector3(
-    					object.position.x * 2,
-    					object.position.y,
-    					object.position.z * 2
-  					);
+                new TWEEN.Tween( this )
+                    .to( {}, duration * 2 )
+                    .onUpdate( render )
+                    .start();
 
-  					object.lookAt(lookAt);
+            }
 
-  					targets.helix.push(object);
-				}
+            function onWindowResize() {
 
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
 
-				// grid
+                renderer.setSize( window.innerWidth, window.innerHeight );
 
-				targets.grid.length = 0;
+                render();
 
-				for (let i = 0; i < objects.length; i++) {
+            }
 
-  					const object = new THREE.Object3D();
+            function animate() {
 
-  					const col = i % 5;                     // 5 columns
-  					const row = Math.floor(i / 5) % 4;     // 4 rows
-  					const layer = Math.floor(i / 20);      // 10 layers
+                requestAnimationFrame( animate );
 
-  					object.position.x = col * 400 - 800;
-  					object.position.y = -row * 400 + 600;
-  					object.position.z = layer * 1000 - 2000;
+                TWEEN.update();
 
-  					targets.grid.push(object);
-				}
+                controls.update();
 
+                render();
 
-				//
+            }
 
-				renderer = new CSS3DRenderer();
-				renderer.setSize( window.innerWidth, window.innerHeight );
+            function render() {
 
-				renderer.domElement.style.position = 'absolute';
-				renderer.domElement.style.top = '0';
-				renderer.domElement.style.left = '0';
+                renderer.render( scene, camera );
 
-				document.getElementById( 'container' ).appendChild( renderer.domElement );
+            }
 
-				//
+        </script>
 
-				controls = new TrackballControls( camera, renderer.domElement );
-				controls.minDistance = 500;
-				controls.maxDistance = 6000;
-				controls.addEventListener( 'change', render );
+        <script>
+        function handleCredentialResponse(response) {
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            console.log('Logged in user:', payload);
 
-				const buttonTable = document.getElementById( 'table' );
-				buttonTable.addEventListener( 'click', function () {
+            // Hide login
+            document.getElementById('login-container').style.display = 'none';
 
-					transform( targets.table, 2000 );
+            // Show 3D scene
+            document.getElementById('container').style.display = 'block';
+        }
+        </script>
 
-				} );
 
-				const buttonSphere = document.getElementById( 'sphere' );
-				buttonSphere.addEventListener( 'click', function () {
+        <div id="profile-modal">
+            <div class="modal-content">
+                <span id="close-modal">×</span>
+                <img id="modal-img">
+                <h3 id="modal-name"></h3>
+                <p id="modal-info"></p>
+            </div>
+        </div>
 
-					transform( targets.sphere, 2000 );
+        <script>
+            document.getElementById('close-modal').onclick = () => {
+            document.getElementById('profile-modal').style.display = 'none';
+            };
 
-				} );
+            document.getElementById('profile-modal').onclick = (e) => {
+                if (e.target.id === 'profile-modal') {
+                e.target.style.display = 'none';
+                }   
+            };
+        </script>
 
-				const buttonHelix = document.getElementById( 'helix' );
-				buttonHelix.addEventListener( 'click', function () {
-
-					transform( targets.helix, 2000 );
-
-				} );
-
-				const buttonGrid = document.getElementById( 'grid' );
-				buttonGrid.addEventListener( 'click', function () {
-
-					transform( targets.grid, 2000 );
-
-				} );
-
-				transform( targets.table, 2000 );
-
-				//
-
-				window.addEventListener( 'resize', onWindowResize );
-
-			}
-
-			function transform( targets, duration ) {
-
-				TWEEN.removeAll();
-
-				for ( let i = 0; i < objects.length; i ++ ) {
-
-					const object = objects[ i ];
-					const target = targets[ i ];
-
-					new TWEEN.Tween( object.position )
-						.to( { x: target.position.x, y: target.position.y, z: target.position.z }, Math.random() * duration + duration )
-						.easing( TWEEN.Easing.Exponential.InOut )
-						.start();
-
-					new TWEEN.Tween( object.rotation )
-						.to( { x: target.rotation.x, y: target.rotation.y, z: target.rotation.z }, Math.random() * duration + duration )
-						.easing( TWEEN.Easing.Exponential.InOut )
-						.start();
-
-				}
-
-				new TWEEN.Tween( this )
-					.to( {}, duration * 2 )
-					.onUpdate( render )
-					.start();
-
-			}
-
-			function onWindowResize() {
-
-				camera.aspect = window.innerWidth / window.innerHeight;
-				camera.updateProjectionMatrix();
-
-				renderer.setSize( window.innerWidth, window.innerHeight );
-
-				render();
-
-			}
-
-			function animate() {
-
-				requestAnimationFrame( animate );
-
-				TWEEN.update();
-
-				controls.update();
-
-				render();
-
-			}
-
-			function render() {
-
-				renderer.render( scene, camera );
-
-			}
-
-		</script>
-
-		<script>
-		function handleCredentialResponse(response) {
-  			const payload = JSON.parse(atob(response.credential.split('.')[1]));
-  			console.log('Logged in user:', payload);
-
-  			// Hide login
-  			document.getElementById('login-container').style.display = 'none';
-
-  			// Show 3D scene
-  			document.getElementById('container').style.display = 'block';
-		}
-		</script>
-
-
-		<div id="profile-modal">
-  			<div class="modal-content">
-    			<span id="close-modal">×</span>
-    			<img id="modal-img">
-    			<h3 id="modal-name"></h3>
-    			<p id="modal-info"></p>
-  			</div>
-		</div>
-
-		<script>
-  			document.getElementById('close-modal').onclick = () => {
-    		document.getElementById('profile-modal').style.display = 'none';
-  			};
-
-  			document.getElementById('profile-modal').onclick = (e) => {
-    			if (e.target.id === 'profile-modal') {
-      			e.target.style.display = 'none';
-    			}	
-  			};
-		</script>
-
-	</body>
+    </body>
 </html>
-
-
-
-
